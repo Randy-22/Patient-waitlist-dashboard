@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Wait List Dashboard — Menford Hospital</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f14;
+      --surface:   #13161d;
+      --border:    #1f2330;
+      --accent:    #4f8ef7;
+      --accent-dim:#1e3a6e;
+      --pulse:     #f7c94f;
+      --text:      #e4e8f0;
+      --muted:     #6b7591;
+      --tag-bg:    #1a1f2e;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 36px 48px 0;
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .header-left { flex: 1; min-width: 260px; }
+
+    .eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13.5px;
+      max-width: 480px;
+    }
+
+    /* ── STAT PILLS ── */
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      padding-top: 6px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .stat-value.up { color: var(--pulse); }
+
+    .stat-label {
+      margin-top: 5px;
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── TAGS ── */
+    .tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .tag {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      max-width: 1300px;
+      margin: 28px auto 0;
+      padding: 0 48px;
+    }
+
+    .divider hr {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── DASHBOARD FRAME ── */
+    .dashboard-wrap {
+      max-width: 1300px;
+      margin: 28px auto 0;
+      padding: 0 48px;
+    }
+
+    .frame-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* fake browser bar */
+    .browser-bar {
+      background: #0d0f14;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dots { display: flex; gap: 6px; }
+    .dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+    }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #ffbd2e; }
+    .dot-g { background: #28ca41; }
+
+    .url-bar {
+      flex: 1;
+      background: var(--border);
+      border-radius: 5px;
+      padding: 4px 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: #28ca41;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #28ca41;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .frame-shell iframe {
+      display: block;
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 1300px;
+      margin: 28px auto 0;
+      padding: 0 48px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .author {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .author-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .author-role {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 12px;
+    }
+
+    .footer-links a {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-decoration: none;
+      font-family: 'DM Mono', monospace;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .footer-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      header, .divider, .dashboard-wrap, footer {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .frame-shell iframe { height: 420px; }
+      .stats { gap: 8px; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <p class="eyebrow">Power BI · Menford Hospital</p>
+      <h1>Patient <span>Wait List</span><br>Dashboard</h1>
+      <p class="subtitle">
+        Operational visibility into hospital wait lists — broken down by case type,
+        age group, specialty, and wait duration across January 2018 – March 2021.
+      </p>
+      <div class="tags">
+        <span class="tag">Power BI</span>
+        <span class="tag">DAX</span>
+        <span class="tag">Power Query</span>
+        <span class="tag">Star Schema</span>
+        <span class="tag">NHS · Kaggle</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value up">709K</div>
+        <div class="stat-label">Latest Wait List</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">+10.8%</div>
+        <div class="stat-label">YoY Growth</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">72.5%</div>
+        <div class="stat-label">Outpatients</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">39</div>
+        <div class="stat-label">Monthly Snapshots</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="divider"><hr /></div>
+
+  <div class="dashboard-wrap">
+    <div class="frame-shell">
+      <div class="browser-bar">
+        <div class="dots">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+        </div>
+        <div class="url-bar">app.powerbi.com · Patient Wait List · Menford Hospital</div>
+        <div class="live-badge">
+          <div class="live-dot"></div>
+          LIVE
+        </div>
+      </div>
+      <iframe
+        title="Patient Wait List"
+        src="https://app.powerbi.com/reportEmbed?reportId=c9b8b33e-922f-4676-afce-6fa62acbd76a&autoAuth=true&ctid=5ee35505-eb8e-4929-937d-645df5013288"
+        allowfullscreen="true"
+      ></iframe>
+    </div>
+  </div>
+
+  <footer>
+    <div class="author">
+      <div class="avatar">RS</div>
+      <div>
+        <div class="author-name">Randy Sekyere</div>
+        <div class="author-role">Electrical & Electronics Engineer · PMP · Data Analyst · Accra, Ghana</div>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="www.linkedin.com/in/randysekyere" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="https://github.com/Randy-22" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+</body>
+</html>
